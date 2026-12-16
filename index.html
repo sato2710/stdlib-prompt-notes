@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standard Library &amp; Prompt Recipes</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce3ec;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --code-bg: #0f172a;
+      --code-text: #f1f5f9;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 14px 48px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+    .btn {
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-ok {
+      background: var(--green) !important;
+      border-color: var(--green) !important;
+      color: #ffffff !important;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .status-line {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Standard Library &amp; Prompt Recipes</h1>
+        <p class="sub">Static Read-Only Technical Reference Notes (Python stdlib / Excel VBA)</p>
+      </div>
+      <div class="status-line" id="syncStatus">Loading prompts.md...</div>
+    </header>
+
+    <div class="toolbar">
+      <div class="chips" id="filterBar"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline" id="reloadBtn">最新を再読込</button>
+      </div>
+    </div>
+
+    <main class="stack" id="cardsRoot"></main>
+  </div>
+
+  <div class="toast" id="toast">コピーしました</div>
+
+  <script>
+    const FALLBACK_MD = "## [Python] 標準ライブラリ限定・CSV集計プロンプト\nprompts.md を同じフォルダに配置すると自動的に読み込まれます。";
+    let rawMd = FALLBACK_MD;
+    let activeCat = "ALL";
+    let toastTimer = null;
+
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { t.classList.remove("show"); }, 1800);
+    }
+
+    function copyClip(text, btn, label) {
+      const done = function() {
+        notify("クリップボードにコピーしました");
+        if (btn) {
+          btn.textContent = "コピー完了 ✓";
+          btn.classList.add("btn-ok");
+          setTimeout(function() {
+            btn.textContent = label;
+            btn.classList.remove("btn-ok");
+          }, 1500);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function() { legacyCopy(text, done); });
+      } else {
+        legacyCopy(text, done);
+      }
+    }
+
+    function legacyCopy(text, done) {
+      const el = document.createElement("div");
+      el.contentEditable = "true";
+      el.textContent = text;
+      el.style.position = "fixed";
+      el.style.left = "-9999px";
+      document.body.appendChild(el);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try {
+        document.execCommand("copy");
+        done();
+      } catch (e) {
+        notify("テキストを選択してコピーしてください");
+      }
+      sel.removeAllRanges();
+      document.body.removeChild(el);
+    }
+
+    function parseMd(md) {
+      const lines = md.replace(/\r\n/g, "\n").split("\n");
+      const list = [];
+      let cur = null;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const m = line.match(/^##\s+(?:\[([^\]]+)\]\s*)?(.+)$/);
+        if (m) {
+          if (cur) {
+            cur.body = cur.buf.join("\n").trim();
+            list.push(cur);
+          }
+          cur = { cat: (m[1] || "Note").trim(), title: m[2].trim(), buf: [] };
+        } else if (cur) {
+          cur.buf.push(line);
+        }
+      }
+      if (cur) {
+        cur.body = cur.buf.join("\n").trim();
+        list.push(cur);
+      }
+      return list;
+    }
+
+    function render() {
+      const items = parseMd(rawMd);
+      const counts = { ALL: items.length };
+      items.forEach(function(it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = "";
+      ["ALL"].concat(Object.keys(counts).filter(function(k) { return k !== "ALL"; })).forEach(function(cat) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (activeCat === cat ? " active" : "");
+        b.textContent = (cat === "ALL" ? "すべて" : cat) + " (" + (counts[cat] || 0) + ")";
+        b.addEventListener("click", function() {
+          activeCat = cat;
+          render();
+        });
+        bar.appendChild(b);
+      });
+
+      const root = document.getElementById("cardsRoot");
+      root.innerHTML = "";
+      items.filter(function(it) { return activeCat === "ALL" || it.cat === activeCat; }).forEach(function(it) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const tg = document.createElement("div");
+        tg.className = "title-group";
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = it.cat;
+
+        const h2 = document.createElement("h2");
+        h2.className = "card-title";
+        h2.textContent = it.title;
+
+        const meta = document.createElement("span");
+        meta.className = "meta";
+        meta.textContent = (it.body ? it.body.split("\n").length : 0) + "行";
+
+        tg.appendChild(badge);
+        tg.appendChild(h2);
+        tg.appendChild(meta);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        const lbl = "コピー";
+        btn.textContent = lbl;
+        btn.addEventListener("click", function() { copyClip(it.body, btn, lbl); });
+
+        top.appendChild(tg);
+        top.appendChild(btn);
+
+        const pre = document.createElement("pre");
+        pre.textContent = it.body;
+
+        card.appendChild(top);
+        card.appendChild(pre);
+        root.appendChild(card);
+      });
+    }
+
+    function loadPrompts() {
+      const st = document.getElementById("syncStatus");
+      st.textContent = "読み込み中...";
+      fetch("./prompts.md?t=" + Date.now(), { cache: "no-store" })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function(txt) {
+          rawMd = txt;
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          const ss = String(now.getSeconds()).padStart(2, "0");
+          st.textContent = "同期完了 " + hh + ":" + mm + ":" + ss;
+          render();
+        })
+        .catch(function() {
+          st.textContent = "ローカル表示モード";
+          render();
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("reloadBtn").addEventListener("click", loadPrompts);
+      loadPrompts();
+    });
+  </script>
+</body>
+</html>
