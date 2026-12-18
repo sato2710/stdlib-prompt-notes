@@ -1,3 +1,15 @@
+Public Sub Run_OptUnitCosting()
+    ' 1A取込済で _Opt3DGeomCache が同期していればファイル選択なしで即算定
+    ' （未取込・キャッシュ不一致の時だけ自動でCSV選択ダイアログが開く）
+    Run_OptUnitCostingWithCsv ""
+End Sub
+
+1. IsGeomCacheSyncedWithDiag のルート名一致判定（3D分類診断!C4 と _Opt3DGeomCache!B2）で、末尾 .fdc 拡張子の有無で不一致にならないよう両方 .fdc 除去または先頭行番号一致も許容すること。
+2. 先ほどの 「② 交換部のみ抽出」 を混在CSVで使って原価試算する場合、3D分類診断 には全行が入っているため、modOptUnitCosting 側でも CHANGEOVER_ONLY 時は本体部ユニットを集計除外し、[交換部]・水色塗りを出さない分岐に揃えておくこと。
+
+
+
+
 [Automation] ホットフォルダ型バッチ変換のワンショット非同期投入・回収ツール
 以下をそのままAIアシスタントへ貼り付けて開始してください（初回ターンは仕様ヒアリングの質問のみが出力されます）。
 役割と進行ルール（厳守）
